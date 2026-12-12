@@ -1,0 +1,15 @@
+{
+  "name": "gpt-niang-6.3-model",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/model.mjs && node src/check.mjs && node scripts/cache.mjs",
+    "check": "node src/check.mjs && node scripts/cache.mjs --check",
+    "cache": "node scripts/cache.mjs",
+    "bundle": "node scripts/bundle.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}

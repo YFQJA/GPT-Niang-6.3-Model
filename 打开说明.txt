@@ -1,0 +1,13 @@
+GPT娘6.3模型
+
+先把整个 ZIP 解压到一个文件夹，再双击 index.html。
+请保留同目录的 assets、model、viewer 和 offline 文件夹。
+使用支持 WebGL 2 的新版 Chrome 或 Edge。离线查看不需要启动服务器。
+
+单独导入模型时，请选择 model/GPT-Niang-6.3.glb。
+在 Blender 中选择「文件 → 导入 → glTF 2.0」即可编辑。
+
+拖动旋转，滚轮缩放，右键平移。
+P 看侧脸，J 看后发，9 看双腿，0 看鞋履。
+H 可切换遮挡，R 返回全身，C 对照原图。
+更多使用方式、调用示例和建模源码说明见 README.md。

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.glb binary
+*.png binary
+*.jpg binary
+offline/model.js binary
+offline/gpt-niang.js linguist-generated=true
+offline/model.js linguist-generated=true
+viewer/lib/* linguist-vendored=true
+viewer/utils/* linguist-vendored=true

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e8e6ee">
+  <title>GPT娘6.3模型</title>
+  <link rel="stylesheet" href="./viewer/viewer.css">
+  <link rel="icon" href="./assets/sigil.svg">
+  <meta name="description" content="GPT娘6.3模型，白龙姬三维角色。旋转查看原图对照与多角度细节，下载 GLB、离线网页和建模源码。">
+  <script>if(location.protocol==='file:')document.documentElement.classList.add('local')</script>
+</head>
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-compare" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M12 2v20M6 15l2-2 1 1M15 9h3m-3 3h3m-3 3h2"/><circle cx="7.5" cy="9" r=".65"/></symbol>
+ <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8q0-1.5 1.5-1.5H8L9.5 4h5L16 6.5h3.5Q21 6.5 21 8v10q0 1.5-1.5 1.5h-15Q3 19.5 3 18Z"/><circle cx="12" cy="12.7" r="4.15"/></symbol>
+ <symbol id="i-pack" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 15v3q0 2 2 2h12q2 0 2-2v-3"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+ <symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.1"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 5.8q0-2.3 2.1-1.2l11.3 6.3q2 1.1 0 2.2L8.1 19.4Q6 20.5 6 18.2Z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></symbol>
+ <symbol id="i-drag" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="7" ry="10"/><path d="M12 6v4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.3A9 9 0 0 1 9.7 3.5 8.7 8.7 0 1 0 20.5 14.3Z"/><path d="M16 3v6m-3-3h6m.5 3.5v3m-1.5-1.5h3"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2m0-14-2 2M7 17l-2 2"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="i-see" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3.25"/></symbol>
+ <symbol id="i-hide" viewBox="0 0 24 24"><path d="m3 3 18 18M10 5q6-1.5 12 7l-3 3.5M5.3 7q-2 2-3.3 5 6 9 13.7 6.1M9 9q-1.5 6 6 6"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.6"/></symbol>
+</svg>
+<main id="stage">
+ <div id="contact"></div>
+ <canvas id="model" tabindex="0" aria-label="可旋转的 GPT娘6.3模型。拖动旋转，滚轮缩放，右键拖动平移。"></canvas>
+ <div class="splash" id="splash" role="status"><img src="./assets/sigil.svg" alt=""><span>正在加载模型</span></div>
+</main>
+<aside id="sheet" hidden>
+ <div class="sheet-image"><img src="./assets/reference.jpg" alt="白龙姬角色三视图" draggable="false"></div>
+ <div class="caption"><span>原始三视图</span><div id="views"><button data-view="front">正</button><button data-view="side">侧</button><button data-view="back">背</button></div></div>
+</aside>
+<header>
+ <div class="brand"><img src="./assets/sigil.svg" alt=""><div><h1>GPT娘6.3模型</h1><div class="english">WHITE DRAGON  /  3D</div></div></div>
+ <div class="actions">
+  <a id="kit" class="glass wide" href="https://github.com/YFQJA/GPT-Niang-6.3-Model/archive/refs/heads/main.zip" aria-label="下载离线网页、GLB 和源码" title="下载离线网页、GLB 和源码"><svg><use href="#i-pack"/></svg><span>离线包</span></a>
+  <button type="button" id="compare" class="glass wide" aria-label="原图对照" aria-pressed="false" title="原图对照 (C)"><svg><use href="#i-compare"/></svg><span>原图对照</span></button>
+  <div class="glass row">
+   <button type="button" id="shot" aria-label="保存透明 PNG" title="保存透明 PNG"><svg><use href="#i-cam"/></svg></button>
+   <a id="download" href="./model/GPT-Niang-6.3.glb" download="GPT娘6.3模型.glb" aria-label="下载 GLB 模型" title="下载 GLB 模型"><svg><use href="#i-down"/></svg></a>
+   <button type="button" id="full" aria-label="切换全屏" title="切换全屏 (F)"><svg><use href="#i-full"/></svg></button>
+  </div>
+ </div>
+</header>
+<nav id="presets" aria-label="视角">
+ <button data-view="front" aria-pressed="true" title="正面 (1)"><i><img alt="" src="./assets/front.png"></i><span>正面</span></button>
+ <button data-view="side" aria-pressed="false" title="侧面 (2)"><i><img alt="" src="./assets/side.png"></i><span>侧面</span></button>
+ <button data-view="back" aria-pressed="false" title="背面 (3)"><i><img alt="" src="./assets/back.png"></i><span>背面</span></button>
+ <b></b>
+ <button data-view="face" aria-pressed="false" title="面部 (4)"><i><img alt="" src="./assets/face.png"></i><span>面部</span></button>
+ <button data-view="jewels" aria-pressed="false" title="衣饰 (5)"><i><img alt="" src="./assets/jewels.png"></i><span>衣饰</span></button>
+ <button data-view="tail" aria-pressed="false" title="龙鳞 (6)"><i><img alt="" src="./assets/tail.png"></i><span>龙鳞</span></button>
+ <button data-view="hand" aria-pressed="false" title="手部 (7)"><i><img alt="" src="./assets/hand.png"></i><span>手部</span></button>
+ <button data-view="root" aria-pressed="false" title="尾根 (8)"><i><img alt="" src="./assets/root.png"></i><span>尾根</span></button>
+</nav>
+<div class="side-tools">
+ <div class="glass col">
+  <button id="in" aria-label="放大" title="放大 (+)"><svg><use href="#i-plus"/></svg></button>
+  <button id="reset" aria-label="重置视角" title="重置视角 (R)"><svg><use href="#i-center"/></svg></button>
+  <button id="out" aria-label="缩小" title="缩小 (−)"><svg><use href="#i-minus"/></svg></button>
+ </div>
+ <button id="hair" class="glass" aria-label="隐藏后发" aria-pressed="false" title="隐藏后发 (H)"><svg><use href="#i-see"/></svg></button>
+ <button id="bg" class="glass" aria-label="切换明暗背景" title="切换明暗背景 (B)"><svg><use href="#i-moon"/></svg></button>
+</div>
+<footer>
+ <div class="hints"><svg><use href="#i-drag"/></svg><span>拖动旋转</span><i></i><span>滚轮缩放</span><i></i><span>右键平移</span></div>
+ <div class="actions">
+  <div class="row glass" id="mode" aria-label="显示模式">
+   <button data-mode="0" aria-pressed="true">着色</button>
+   <button data-mode="1" aria-pressed="false">白模</button>
+   <button data-mode="2" aria-pressed="false">线框</button>
+  </div>
+  <button class="glass wide" id="spin" aria-label="自动旋转" aria-pressed="false" title="自动旋转 (空格)"><svg><use href="#i-play"/></svg><span>自动旋转</span></button>
+ </div>
+</footer>
+<div id="notice" role="status"></div>
+<script src="./offline/gpt-niang.js"></script>
+<script src="./viewer/viewer.js"></script>
+</body>
+</html>
