@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {BufferGeometry, Float32BufferAttribute, Uint8BufferAttribute} from '../viewer/lib/three.module.min.js';
 import {GLTFLoader} from '../viewer/lib/GLTFLoader.js';
 import {verifyVisibleParts} from './visible-parts.mjs';
 
@@ -86,6 +87,55 @@ test('an alpha cutoff above all fragment opacities cannot pass',()=>{
     verify();
   } finally {
     for (const [m,[opacity,alphaTest]] of originals) { m.opacity=opacity; m.alphaTest=alphaTest; }
+  }
+});
+
+test('vertex alpha and material opacity must pass on the same drawable triangle',()=>{
+  const obj = hair[0];
+  const {geometry,material} = obj;
+  const trial = new BufferGeometry();
+  trial.setAttribute('position', new Float32BufferAttribute([
+    0,0,0, 1,0,0, 0,1,0,
+    0,0,0, 1,0,0, 2,0,0
+  ], 3));
+  const colors = new Uint8BufferAttribute(new Uint8Array(24).fill(255), 4, true);
+  trial.setAttribute('color', colors);
+  trial.setIndex([0,1,2,3,4,5]);
+  function alpha(byte) {
+    for (let i=0; i<3; i++) colors.array[4*i+3] = byte;
+  }
+  try {
+    obj.geometry = trial;
+    const m = obj.material = material.clone();
+    m.vertexColors = true;
+    m.transparent = false;
+    m.alphaTest = .5;
+    m.opacity = 1;
+    alpha(127);
+    assert.throws(verify, /no drawable triangle/);
+    alpha(128);
+    verify();
+    m.opacity = .75;
+    assert.throws(verify, /no drawable triangle/);
+    m.opacity = .5;
+    alpha(255);
+    verify();
+    m.opacity = .3;
+    m.alphaTest = .1;
+    alpha(85);
+    verify();
+    alpha(84);
+    assert.throws(verify, /no drawable triangle/);
+    m.alphaTest = 0;
+    alpha(0);
+    verify();
+    m.transparent = true;
+    assert.throws(verify, /no drawable triangle/);
+    alpha(1);
+    verify();
+  } finally {
+    obj.geometry = geometry;
+    obj.material = material;
   }
 });
 

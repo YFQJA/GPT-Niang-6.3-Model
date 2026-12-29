@@ -36,8 +36,10 @@ const required = new Map([
 
 // A mounted primitive can still collapse to a point or a line. Check its
 // indexed triangles in scene space at single precision, without a size cutoff.
-function hasTriangle(object) {
-  const {index} = object.geometry;
+function hasTriangle(object, opacity, cutoff) {
+  const {index, attributes: {color}} = object.geometry;
+  const {vertexColors, transparent} = object.material;
+  const checkAlpha = vertexColors && color?.itemSize === 4 && (transparent || cutoff > 0);
   const a = new Vector3(), b = new Vector3(), c = new Vector3();
   function finitePosition(v) {
     v.set(Math.fround(v.x), Math.fround(v.y), Math.fround(v.z));
@@ -50,6 +52,15 @@ function hasTriangle(object) {
     return finitePosition(v) && finitePosition(v.applyMatrix4(object.matrixWorld));
   }
   for (let i = 0; i + 2 < index.count; i += 3) {
+    // Only this triangle's vertices can contribute alpha to its fragments.
+    // Opaque surfaces without a cutoff ignore the vertex alpha channel.
+    if (checkAlpha) {
+      const vertexAlpha = Math.max(color.getW(index.getX(i)),
+                                   color.getW(index.getX(i + 1)),
+                                   color.getW(index.getX(i + 2)));
+      const maxAlpha = Math.fround(opacity * Math.fround(vertexAlpha));
+      if (!Number.isFinite(maxAlpha) || maxAlpha < cutoff || maxAlpha <= 0) continue;
+    }
     if (!read(i, a) || !read(i + 1, b) || !read(i + 2, c)) continue;
     b.sub(a).cross(c.sub(a));
     const area = Math.fround(Math.max(Math.abs(b.x), Math.abs(b.y), Math.abs(b.z)));
@@ -88,14 +99,16 @@ export function verifyVisibleParts(meta, scene, parser) {
       assert(matrix.elements.every(x => Number.isFinite(Math.fround(x))),
              mesh.name + ' non-finite draw transform');
     }
-    assert(material.visible && material.colorWrite && material.opacity > 0 &&
-           material.opacity >= (material.alphaTest ?? 0) && object.layers.isEnabled(0),
+    const opacity = Math.fround(material.opacity);
+    const cutoff = Math.fround(material.alphaTest ?? 0);
+    assert(material.visible && material.colorWrite && Number.isFinite(opacity) &&
+           opacity > 0 && opacity >= cutoff && object.layers.isEnabled(0),
            mesh.name + ' hidden material or layer');
     const geometry = object.geometry;
     assert(geometry.attributes.position?.count > 0 && geometry.index?.count > 0 &&
            geometry.drawRange.start === 0 && geometry.drawRange.count >= geometry.index.count,
            mesh.name + ' incomplete draw range');
-    assert(hasTriangle(object), mesh.name + ' has no drawable triangle in ' + key);
+    assert(hasTriangle(object, opacity, cutoff), mesh.name + ' has no drawable triangle in ' + key);
     found.get(mesh.name).add(material.name);
   });
   assert.equal(pending.size, 0, 'Missing visible primitives: ' + [...pending].join(', '));
