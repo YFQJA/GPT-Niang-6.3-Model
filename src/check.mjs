@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { GLTFLoader } from '../viewer/lib/GLTFLoader.js';
 import { Box3, Vector3 } from '../viewer/lib/three.module.min.js';
+import { verifyVisibleParts } from './visible-parts.mjs';
 
 const file=readFileSync('model/GPT-Niang-6.3.glb');
 assert.equal(file.readUInt32LE(0),0x46546c67);
@@ -12,7 +13,8 @@ assert.equal(meta.buffers.length,1);
 assert(!meta.buffers[0].uri);
 assert(!meta.images?.length);
 assert.equal(meta.meshes.length,28);
-const {scene}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength),'');
+const {scene,parser}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength),'');
+verifyVisibleParts(meta, scene, parser);
 // The wrist, palm, webs and fingers must form exactly two closed shells.
 // Each edge has two incidents with opposite orientation.
 function checkHands(idx,n){
